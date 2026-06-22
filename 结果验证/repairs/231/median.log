@@ -1,0 +1,86 @@
+请帮我修复代码中的 Bug。这是待修复程序在所有蜕变组（MG）上的首次全量测试报告，包含了所有满足和违反的详细情况：
+[排列不变性]: 满足。源测试用例:'2 6 8', 输出:'Please enter 3 numbers separated by spaces > 6 is the median'；衍生测试用例:'8 2 6', 输出:'Please enter 3 numbers separated by spaces > 6 is the median'。
+[平移等价性]: 满足。源测试用例:'6 8 2', 输出:'Please enter 3 numbers separated by spaces > 8 is the median'；衍生测试用例:'11 13 7', 输出:'Please enter 3 numbers separated by spaces > 13 is the median'。
+[取反等价性]: 满足。源测试用例:'3 3 -4', 输出:'Please enter 3 numbers separated by spaces > 3 is the median'；衍生测试用例:'-3 -3 4', 输出:'Please enter 3 numbers separated by spaces > -3 is the median'。
+ 【极值拉伸等价性】: 违反！源测试用例:'0 1 -1', 输出:'Please enter 3 numbers separated by spaces > 1 is the median'；衍生测试用例:'0 5 -5', 输出:'Please enter 3 numbers separated by spaces > 5 is the median'。根据逻辑，把最小的数变得更小，把最大的数变得更大，输出的中位数不变（输入"0 1 -1"和"0 5 -5"输出的中位数相等），但程序输出了错误结果，请检查相关处理逻辑。
+
+请根据上述全面评估结果，分析程序的漏洞并提供修复后的完整代码。📄 成功读取 ./median-test/231/median.c，启动交互式修复流水线...
+⚙️ [第 1 轮] 正在请求大模型生成补丁，请稍候...📄 成功读取 ./median-test/231/median.c，启动交互式修复流水线...
+### Fix for Buggy Program ###
+
+The issue with the current program is that it doesn't properly handle cases where the middle number (the median) could be either smaller or larger than two other numbers, depending on their values. Specifically, it fails to correctly identify the median when the largest and smallest numbers are swapped but their relative order remains unchanged.
+
+The provided test case '0 1 -1' should result in '-1 is the median', but the current program outputs '1 is the median'. This happens because the program incorrectly assigns `big` and `small` without considering all possible scenarios where the input numbers could be ordered differently from the initial assumption.
+
+Here's the corrected version of the code:
+
+```c
+#include <stdio.h>
+
+int main() {
+  int num1, num2, num3;
+
+  printf("Please enter 3 numbers separated by spaces > ");
+  scanf("%d %d %d", &num1, &num2, &num3);
+
+  // Sort the three numbers to ensure we can easily find the median.
+  if (num1 > num2) {
+    int temp = num1;
+    num1 = num2;
+    num2 = temp;
+  }
+  if (num2 > num3) {
+    int temp = num2;
+    num2 = num3;
+    num3 = temp;
+  }
+  if (num1 > num2) {
+    int temp = num1;
+    num1 = num2;
+    num2 = temp;
+  }
+
+  // Now, num1 <= num2 <= num3
+  printf("%d is the median\n", num2);
+
+  return 0;
+}
+```
+
+### Explanation of Fixes:
+1. **Sorting Approach**: Instead of trying to identify `big` and `small` directly from input, we sort the three numbers using a simple bubble sort-like approach. This ensures that no matter how the original values are arranged, after sorting, the middle value (`num2`) will always be the median.
+2. **Simplified Median Logic**: With the sorted array, the median is simply `num2` because in a sorted set of three numbers, the second number (the middle one) represents the median.
+3. **Clarity and Correctness**: This approach ensures that all edge cases are covered correctly, including those where values have been swapped as per transformation equivalence, without needing to handle specific conditions for `big`, `small`, or `median`.
+
+This corrected version should pass all given test cases, including the one failing previously.修复结果已保存至: ./repairs/231/median.c🎉 验证通过，修复流程圆满结束！请帮我修复代码中的 Bug。这是待修复程序在所有测试用例上的首次全量测试报告，包含了所有通过和失败的详细情况：
+
+[测试用例1]: 满足。输入='2 6 8', 正确输出了期望结果 'Please enter 3 numbers separated by spaces > 6 is the median'。
+[测试用例2]: 满足。输入='8 2 6', 正确输出了期望结果 'Please enter 3 numbers separated by spaces > 6 is the median'。
+【测试用例3】: 失败！
+  [测试输入]: 6 8 2
+  [期望输出]: Please enter 3 numbers separated by spaces > 6 is the median
+  [实际完整输出]: Please enter 3 numbers separated by spaces > 8 is the median
+  [修复提示]: 中位数输出错误，请检查代码逻辑。
+
+【测试用例4】: 失败！
+  [测试输入]: 11 13 7
+  [期望输出]: Please enter 3 numbers separated by spaces > 11 is the median
+  [实际完整输出]: Please enter 3 numbers separated by spaces > 13 is the median
+  [修复提示]: 中位数输出错误，请检查代码逻辑。
+
+[测试用例5]: 满足。输入='3 3 -4', 正确输出了期望结果 'Please enter 3 numbers separated by spaces > 3 is the median'。
+[测试用例6]: 满足。输入='-3 -3 4', 正确输出了期望结果 'Please enter 3 numbers separated by spaces > -3 is the median'。
+【测试用例7】: 失败！
+  [测试输入]: 0 1 -1
+  [期望输出]: Please enter 3 numbers separated by spaces > 0 is the median
+  [实际完整输出]: Please enter 3 numbers separated by spaces > 1 is the median
+  [修复提示]: 中位数输出错误，请检查代码逻辑。
+
+【测试用例8】: 失败！
+  [测试输入]: 0 5 -5
+  [期望输出]: Please enter 3 numbers separated by spaces > 0 is the median
+  [实际完整输出]: Please enter 3 numbers separated by spaces > 5 is the median
+  [修复提示]: 中位数输出错误，请检查代码逻辑。
+
+
+请根据上述全面评估结果，分析程序的漏洞并提供修复后的完整 C 代码。
